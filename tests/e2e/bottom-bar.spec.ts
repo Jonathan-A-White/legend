@@ -82,6 +82,14 @@ async function installed(page: Page): Promise<void> {
   });
 }
 
+/** The phone's screen is taller than the window: window.screen.height is the screen's, window.innerHeight the window's (Playwright's own
+ * `screen` option does not survive the viewport in this Chromium, so the screen's size is set through the devtools protocol). */
+async function screenOf(page: Page): Promise<void> {
+  const cdp = await page.context().newCDPSession(page);
+  const { width, height } = page.viewportSize()!;
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false, screenWidth: SCREEN.width, screenHeight: SCREEN.height });
+}
+
 /** The page is told about the system bar through the safe-area inset (what Chrome does when it does report it). */
 async function reportInset(page: Page, bottom: number): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
@@ -119,4 +127,29 @@ test('in a browser tab with no inset reported, the Screens bar is only its own h
   }
   await page.goto('/#/collection');
   await shot(page, 'bottom-bar-tab');
+});
+
+// The installed app on Android three-button navigation where the phone's own bar sits BELOW the window, not over it (the viewport meta
+// does not say cover): the window is 867 of the screen's 915 px, nothing is drawn over its foot, and the fixed 48 px floor would be an
+// empty band under the labels (mw-g5e0kf2, the same fault Postern had in mw-6ww.191). The page reads the window against the screen
+// (src/nav/barFloor.ts), so this case sets a screen taller than the window. The bar's foot must be within 2 px of the window's foot.
+test.describe('the installed app whose window is 867 of a 915 px screen', () => {
+  test.use({ viewport: { width: SCREEN.width, height: VISIBLE_BOTTOM } });
+
+  test('the Screens bar ends at the window foot on every screen that shows it, with no inset reported', async ({ page }) => {
+    await installed(page);
+    await screenOf(page);
+    await seed(page);
+    expect(await page.evaluate(() => [window.screen.height, window.innerHeight])).toEqual([SCREEN.height, VISIBLE_BOTTOM]);
+    for (const [name, hash] of SCREENS) {
+      await page.goto(`/${hash}`);
+      await expect(page.getByRole('navigation', { name: 'Screens' })).toBeVisible();
+      const foot = await barBottom(page);
+      expect(VISIBLE_BOTTOM - foot, `${name}: the empty band (px) under the bar`).toBeLessThanOrEqual(2);
+      expect(foot, `${name}: the bar's foot (px) against the window's foot`).toBeLessThanOrEqual(VISIBLE_BOTTOM + 2);
+    }
+    await page.goto('/#/collection');
+    await expect(page.getByRole('navigation', { name: 'Screens' })).toBeVisible();
+    await shot(page, 'bottom-bar-below-window');
+  });
 });
