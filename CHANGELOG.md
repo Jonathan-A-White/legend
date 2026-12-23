@@ -1,5 +1,9 @@
 # What's new
 
+## 0.1.87
+_2026-12-23_
+- Fixed: The microphone no longer stays open after you let go of the hold-to-talk button, and pressing it again quickly no longer loses or repeats your words.
+
 ## 0.1.84
 _2026-11-21_
 - Fixed: Buttons at the bottom of pop-up sheets no longer hide behind the phone's three navigation buttons.

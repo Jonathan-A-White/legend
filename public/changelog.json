@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.1.87",
+    "date": "2026-12-23",
+    "story": "mw-06ggew.33",
+    "kind": "fixed",
+    "text": "The microphone no longer stays open after you let go of the hold-to-talk button, and pressing it again quickly no longer loses or repeats your words."
+  },
+  {
     "version": "0.1.84",
     "date": "2026-11-21",
     "story": "mw-swgvhwo",
