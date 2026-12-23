@@ -34,7 +34,7 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "topojson-client": "^3.1.0",
-    "voice-kit": "github:Jonathan-A-White/voice-kit#c5f76b2b7044d00eaecc827a7cbdce5b802768b0",
+    "voice-kit": "github:Jonathan-A-White/voice-kit#eb2239cef5d73da0d777de0f39d7195e5deb5b45",
     "workbox-precaching": "7.4.1",
     "workbox-routing": "^7.4.1",
     "workbox-strategies": "7.4.1"
@@ -73,6 +73,6 @@
   "allowScripts": {
     "github:Jonathan-A-White/bsv-kit#4dbd874edc1f5d6c151b0980ccaa9fcc60799d6a": true,
     "github:Jonathan-A-White/pwa-kit#ac66874a0bdfc4bc4052390b38499594e250f567": true,
-    "github:Jonathan-A-White/voice-kit#c5f76b2b7044d00eaecc827a7cbdce5b802768b0": true
+    "github:Jonathan-A-White/voice-kit#eb2239cef5d73da0d777de0f39d7195e5deb5b45": true
   }
 }
