@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.1.88",
+    "date": "2026-12-23",
+    "story": "mw-mr4xgrw.110",
+    "kind": "fixed",
+    "text": "When an update cannot finish, Legend now says to close the app and open it again instead of asking you to tap 'Update ready' over and over."
+  },
+  {
     "version": "0.1.87",
     "date": "2026-12-23",
     "story": "mw-06ggew.33",

@@ -1,5 +1,9 @@
 # What's new
 
+## 0.1.88
+_2026-12-23_
+- Fixed: When an update cannot finish, Legend now says to close the app and open it again instead of asking you to tap 'Update ready' over and over.
+
 ## 0.1.87
 _2026-12-23_
 - Fixed: The microphone no longer stays open after you let go of the hold-to-talk button, and pressing it again quickly no longer loses or repeats your words.
