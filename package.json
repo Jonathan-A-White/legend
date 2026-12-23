@@ -29,7 +29,7 @@
     "d3-geo": "^3.1.1",
     "dexie": "^4.3.0",
     "dexie-react-hooks": "^4.4.0",
-    "pwa-kit": "github:Jonathan-A-White/pwa-kit#ac66874a0bdfc4bc4052390b38499594e250f567",
+    "pwa-kit": "github:Jonathan-A-White/pwa-kit#4e52f65332ab57161fb1acc06fb186a55d1fa5e3",
     "qrcode": "^1.5.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -72,7 +72,7 @@
   },
   "allowScripts": {
     "github:Jonathan-A-White/bsv-kit#4dbd874edc1f5d6c151b0980ccaa9fcc60799d6a": true,
-    "github:Jonathan-A-White/pwa-kit#ac66874a0bdfc4bc4052390b38499594e250f567": true,
+    "github:Jonathan-A-White/pwa-kit#4e52f65332ab57161fb1acc06fb186a55d1fa5e3": true,
     "github:Jonathan-A-White/voice-kit#eb2239cef5d73da0d777de0f39d7195e5deb5b45": true
   }
 }
