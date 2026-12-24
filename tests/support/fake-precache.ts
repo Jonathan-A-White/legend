@@ -27,12 +27,12 @@ export const silence = (init?: RequestInit) =>
     init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))),
   );
 
-/** A stylesheet whose headers are here at once and whose body takes `ms`; aborting the fetch breaks the body, as it does in a browser. */
-export function slowBody(ms: number, init?: RequestInit): Response {
+/** A stylesheet (or `text`) whose headers are here at once and whose body takes `ms`; aborting the fetch breaks the body, as it does in a browser. */
+export function slowBody(ms: number, init?: RequestInit, text = STYLE): Response {
   const body = new ReadableStream<Uint8Array>({
     start(controller) {
       const timer = setTimeout(() => {
-        controller.enqueue(new TextEncoder().encode(STYLE));
+        controller.enqueue(new TextEncoder().encode(text));
         controller.close();
       }, ms);
       init?.signal?.addEventListener('abort', () => {

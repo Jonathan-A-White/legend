@@ -5,21 +5,7 @@
 // and served only if its Content-Type fits its extension; one that does not is deleted and fetched
 // again from the network.
 
-/** How long the network may take to BEGIN an answer (its headers) before the request is given up: a fetch
- * that never answers keeps this worker busy, and a new one waits for it (mw-mr4xgrw.120). */
-export const ANSWER_LIMIT_MS = 30_000;
-
-/** `fetch`, failing as a failed fetch does when no answer has begun within ANSWER_LIMIT_MS. The limit ends
- * with the headers and never touches the body: a big script on a slow line must still finish. */
-async function fetchAnswer(input: Request | string, init?: RequestInit): Promise<Response> {
-  const giveUp = new AbortController();
-  const timer = setTimeout(() => giveUp.abort(), ANSWER_LIMIT_MS);
-  try {
-    return await fetch(input, { ...init, signal: giveUp.signal });
-  } finally {
-    clearTimeout(timer);
-  }
-}
+import { fetchAnswer } from './data/fetchAnswer';
 
 /** What a response must say it is for a URL path, or undefined when the path is not a script or stylesheet. */
 function expectedType(pathname: string): RegExp | undefined {

@@ -63,6 +63,8 @@ Wikidata is a community database; a row can be missing or odd, and the snapshot 
 
 `src/data/world.ts`: `loadCountries()`, `loadCurrencies()` (one fetch each, a failure is retried on the next call),
 `countryName(countries, cc)` (the code itself when unknown) and `flagOf(cc)` (computed from the two letters).
+Both these and the US loaders fetch through `src/data/fetchAnswer.ts`: a load whose answer has not begun in 30 s fails (the body
+is never limited).
 Tests use the slices in `tests/support/world-fixtures.ts`, never the network; `tests/unit/world-data.test.ts` checks the
 committed files.
 

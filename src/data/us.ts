@@ -1,6 +1,8 @@
 // The US reference data under public/data/us/: quarters, mints, grades, key dates, mintages and the states map. The files are
 // static JSON the service worker precaches, so every loader works offline. Sources are named in docs/data.md.
 
+import { fetchAnswer } from './fetchAnswer';
+
 export type QuarterProgram =
   | 'state'
   | 'dc-territories'
@@ -120,7 +122,7 @@ export interface StatesTopology {
 }
 
 async function load<T>(file: string, fetchImpl: typeof fetch): Promise<T> {
-  const res = await fetchImpl(`/data/us/${file}`);
+  const res = await fetchAnswer(`/data/us/${file}`, undefined, fetchImpl);
   if (!res.ok) throw new Error(`Could not load ${file} (${res.status})`);
   return (await res.json()) as T;
 }

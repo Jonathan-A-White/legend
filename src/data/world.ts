@@ -1,6 +1,8 @@
 // The world files npm run data:build writes to public/data/world/ (shapes in docs/data.md), and the one way the
 // app reads them. Both are precached by the service worker, so they load offline.
 
+import { fetchAnswer } from './fetchAnswer';
+
 export interface CountryInfo {
   name: string;
   /** ISO 3166-1 numeric, three digits; '' for Kosovo, which has none. */
@@ -58,7 +60,7 @@ let countriesLoad: Promise<Countries> | undefined;
 let currenciesLoad: Promise<Currencies> | undefined;
 
 async function fetchJson<T>(file: string): Promise<T> {
-  const response = await fetch(`${import.meta.env.BASE_URL}data/world/${file}`);
+  const response = await fetchAnswer(`${import.meta.env.BASE_URL}data/world/${file}`);
   if (!response.ok) throw new Error(`Could not load ${file} (${response.status})`);
   return (await response.json()) as T;
 }
