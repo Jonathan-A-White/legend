@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.1.90",
+    "date": "2026-12-25",
+    "story": "mw-mr4xgrw.141",
+    "kind": "fixed",
+    "text": "A screen waiting for country or coin facts that never arrive now stops waiting after half a minute."
+  },
+  {
     "version": "0.1.88",
     "date": "2026-12-23",
     "story": "mw-mr4xgrw.110",

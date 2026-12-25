@@ -1,5 +1,9 @@
 # What's new
 
+## 0.1.90
+_2026-12-25_
+- Fixed: A screen waiting for country or coin facts that never arrive now stops waiting after half a minute.
+
 ## 0.1.88
 _2026-12-23_
 - Fixed: When an update cannot finish, Legend now says to close the app and open it again instead of asking you to tap 'Update ready' over and over.
