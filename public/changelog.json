@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.1.91",
+    "date": "2026-12-26",
+    "story": "mw-up0rz03",
+    "kind": "fixed",
+    "text": "When a server stays silent, checking your licence or looking for an update now gives up after a short while instead of waiting for ever."
+  },
+  {
     "version": "0.1.90",
     "date": "2026-12-25",
     "story": "mw-mr4xgrw.141",

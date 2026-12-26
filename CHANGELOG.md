@@ -1,5 +1,9 @@
 # What's new
 
+## 0.1.91
+_2026-12-26_
+- Fixed: When a server stays silent, checking your licence or looking for an update now gives up after a short while instead of waiting for ever.
+
 ## 0.1.90
 _2026-12-25_
 - Fixed: A screen waiting for country or coin facts that never arrive now stops waiting after half a minute.
