@@ -25,11 +25,11 @@
   "dependencies": {
     "@bsv/sdk": "^2.8.11",
     "ajv": "^8.20.0",
-    "bsv-kit": "github:Jonathan-A-White/bsv-kit#4dbd874edc1f5d6c151b0980ccaa9fcc60799d6a",
+    "bsv-kit": "github:Jonathan-A-White/bsv-kit#17f9906520d1cca789d6319609267b13fe1733d0",
     "d3-geo": "^3.1.1",
     "dexie": "^4.3.0",
     "dexie-react-hooks": "^4.4.0",
-    "pwa-kit": "github:Jonathan-A-White/pwa-kit#4e52f65332ab57161fb1acc06fb186a55d1fa5e3",
+    "pwa-kit": "github:Jonathan-A-White/pwa-kit#026bb449a310f4ebf4764acfd226faa2ee8ee74c",
     "qrcode": "^1.5.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -71,8 +71,8 @@
     "vitest": "^4.0.18"
   },
   "allowScripts": {
-    "github:Jonathan-A-White/bsv-kit#4dbd874edc1f5d6c151b0980ccaa9fcc60799d6a": true,
-    "github:Jonathan-A-White/pwa-kit#4e52f65332ab57161fb1acc06fb186a55d1fa5e3": true,
+    "github:Jonathan-A-White/bsv-kit#17f9906520d1cca789d6319609267b13fe1733d0": true,
+    "github:Jonathan-A-White/pwa-kit#026bb449a310f4ebf4764acfd226faa2ee8ee74c": true,
     "github:Jonathan-A-White/voice-kit#eb2239cef5d73da0d777de0f39d7195e5deb5b45": true
   }
 }
