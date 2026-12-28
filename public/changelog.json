@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.1.92",
+    "date": "2026-12-28",
+    "story": "mw-mr4xgrw.140",
+    "kind": "fixed",
+    "text": "On a poor connection, Legend no longer waits for ever for a file it needs, so a new version is not held back."
+  },
+  {
     "version": "0.1.91",
     "date": "2026-12-26",
     "story": "mw-up0rz03",

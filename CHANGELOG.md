@@ -1,5 +1,9 @@
 # What's new
 
+## 0.1.92
+_2026-12-28_
+- Fixed: On a poor connection, Legend no longer waits for ever for a file it needs, so a new version is not held back.
+
 ## 0.1.91
 _2026-12-26_
 - Fixed: When a server stays silent, checking your licence or looking for an update now gives up after a short while instead of waiting for ever.
