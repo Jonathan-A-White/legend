@@ -4,7 +4,7 @@
 // 30 s for an answer to BEGIN: one that never answers keeps the worker busy, and a new version waits behind it
 // (mw-mr4xgrw.140). The limit is on the headers only, so a slow body is served whole.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { silence, slowBody } from '../support/fake-precache';
+import { keysFor, silence, slowBody } from '../support/fake-precache';
 
 const ORIGIN = 'https://legend.test';
 const PAGE = '<!doctype html><title>Legend</title>';
@@ -17,7 +17,7 @@ const urlOf = (key: Request | string) => (typeof key === 'string' ? key : key.ur
 const match = async (key: Request | string) => cached.get(urlOf(key))?.clone();
 const cache = {
   match,
-  keys: async () => [...cached.keys()].map((url) => new Request(url)),
+  keys: async (key?: Request | string, options?: CacheQueryOptions) => keysFor(cached.keys(), key, options),
   put: async (key: Request | string, response: Response) => void cached.set(urlOf(key), response),
   delete: async (key: Request | string) => cached.delete(urlOf(key)),
 };

@@ -48,6 +48,22 @@ describe('a network answer that does not begin', () => {
   });
 });
 
+describe('a file the precache does not hold', () => {
+  // The guard writes an answer back only when its type fits the key, so the network here answers x.css as a
+  // script: the one answer that would be written over y.js were y.js handed to serveAsset as x.css's key.
+  it('serveAsset leaves the other entries unchanged', async () => {
+    const fake = fakeCaches({ [JS_URL]: js() });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('not y.js', { headers: { 'Content-Type': 'text/javascript' } })),
+    );
+
+    await serveAsset(new Request(CSS_URL), fake.storage);
+
+    await expect(fake.store.get(JS_URL)!.text()).resolves.toBe('export {}');
+  });
+});
+
 describe('a network answer whose headers came in time', () => {
   it('serveAsset serves the file whole, however slow its body is', async () => {
     vi.stubGlobal('fetch', vi.fn(async (_: unknown, init?: RequestInit) => slowBody(120_000, init)));

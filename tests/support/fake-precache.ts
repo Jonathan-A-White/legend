@@ -4,12 +4,27 @@ export const CSS_URL = `${ORIGIN}/assets/x.css`;
 export const JS_URL = `${ORIGIN}/assets/y.js`;
 export const STYLE = 'body{color:#eee}';
 
+const urlOf = (request: Request | string) => (typeof request === 'string' ? request : request.url);
+
+/** `cache.keys()` as a browser's: all the keys with no request, else only that URL's (any query set aside with ignoreSearch). */
+export function keysFor(urls: Iterable<string>, request?: Request | string, options?: CacheQueryOptions) {
+  const keys = [...urls].map((url) => new Request(url));
+  if (request === undefined) return keys;
+  const comparable = (url: string) => {
+    const parsed = new URL(url);
+    parsed.hash = '';
+    if (options?.ignoreSearch) parsed.search = '';
+    return parsed.href;
+  };
+  const asked = comparable(urlOf(request));
+  return keys.filter((key) => comparable(key.url) === asked);
+}
+
 /** A CacheStorage with one precache, keyed by URL. */
 export function fakeCaches(entries: Record<string, Response>) {
   const store = new Map(Object.entries(entries));
-  const urlOf = (request: Request | string) => (typeof request === 'string' ? request : request.url);
   const cache = {
-    keys: async () => [...store.keys()].map((url) => new Request(url)),
+    keys: async (request?: Request | string, options?: CacheQueryOptions) => keysFor(store.keys(), request, options),
     match: async (request: Request | string) => store.get(urlOf(request))?.clone(),
     delete: async (request: Request | string) => store.delete(urlOf(request)),
     put: async (request: Request | string, response: Response) => void store.set(urlOf(request), response),
