@@ -6,6 +6,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { shot } from './shot';
 import { openUnlocked } from './unlocked';
 
+test.use({ viewport: { width: 390, height: 844 } });
+
 const COLLECTION = [
   ['US', 'Quarter dollar', 1999],
   ['US', 'Quarter dollar', 2004],

@@ -6,7 +6,7 @@ import { fakeCamera } from './camera';
 import { shot } from './shot';
 import { openUnlocked } from './unlocked';
 
-test.use({ colorScheme: 'dark' });
+test.use({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
 
 const ANSWER = {
   kind: 'coin', country: 'US', countryName: 'United States', currency: 'USD', denomination: 'quarter dollar', faceValue: 0.25, year: 1944,
