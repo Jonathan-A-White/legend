@@ -1,8 +1,8 @@
-// The service worker's two network fetches (src/precacheGuard.ts) each wait ANSWER_LIMIT_MS at most for the answer
+// The service worker's two guarded fetches (pwa-kit/worker-guard, used by src/sw.ts) each wait ANSWER_LIMIT_MS at most for the answer
 // to BEGIN: a request that never answers keeps the old worker busy, and the new version waits for it
 // (mw-mr4xgrw.120). The limit is on the headers only, so a slow body is served whole.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { healPrecache, serveAsset } from '../../src/precacheGuard';
+import { healPrecache, serveAsset } from 'pwa-kit/worker-guard';
 import { CSS_URL, fakeCaches, html, js, JS_URL, silence, slowBody, STYLE } from '../support/fake-precache';
 
 beforeEach(() => {
@@ -43,7 +43,7 @@ describe('a network answer that does not begin', () => {
     await vi.advanceTimersByTimeAsync(1);
 
     expect(healed).toBe(true);
-    expect(fake.store.has(CSS_URL)).toBe(false);
+    expect(fake.store.get(CSS_URL)?.headers.get('Content-Type')).toBe('text/html'); // still there, unchanged
     expect(fake.store.get(JS_URL)?.headers.get('Content-Type')).toBe('text/javascript');
   });
 });

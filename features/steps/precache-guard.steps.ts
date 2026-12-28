@@ -1,8 +1,8 @@
-// features/steps/precache-guard.steps.ts: runs features/precache-guard.feature: src/precacheGuard.ts's two
-// network fetches under fake timers, with the fakes of tests/support/fake-precache.ts.
+// features/steps/precache-guard.steps.ts: runs features/precache-guard.feature: the two guarded
+// network fetches of pwa-kit/worker-guard under fake timers, with the fakes of tests/support/fake-precache.ts.
 import { afterAll, beforeAll, expect, vi } from 'vitest';
 import { loadFeature, describeFeature } from '@amiceli/vitest-cucumber';
-import { healPrecache, serveAsset } from '../../src/precacheGuard';
+import { healPrecache, serveAsset } from 'pwa-kit/worker-guard';
 import { CSS_URL, fakeCaches, html, js, JS_URL, silence, slowBody, STYLE } from '../../tests/support/fake-precache';
 
 const feature = await loadFeature('features/precache-guard.feature');
@@ -48,7 +48,7 @@ describeFeature(feature, ({ Scenario }) => {
     });
     Then('the script is kept again and the healing has ended', () => {
       expect(healed).toBe(true);
-      expect(fake.store.has(CSS_URL)).toBe(false);
+      expect(fake.store.get(CSS_URL)?.headers.get('Content-Type')).toBe('text/html'); // still there, unchanged
       expect(fake.store.get(JS_URL)?.headers.get('Content-Type')).toBe('text/javascript');
     });
   });
