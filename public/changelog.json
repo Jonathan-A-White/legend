@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.1.93",
+    "date": "2026-12-28",
+    "story": "mw-6qawrvj",
+    "kind": "fixed",
+    "text": "with large text on a narrow phone, the bottom bar, the sorting buttons, the special years, the text size choices and a coin's details now fit the screen."
+  },
+  {
     "version": "0.1.92",
     "date": "2026-12-28",
     "story": "mw-mr4xgrw.140",

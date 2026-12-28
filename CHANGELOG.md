@@ -1,5 +1,9 @@
 # What's new
 
+## 0.1.93
+_2026-12-28_
+- Fixed: with large text on a narrow phone, the bottom bar, the sorting buttons, the special years, the text size choices and a coin's details now fit the screen.
+
 ## 0.1.92
 _2026-12-28_
 - Fixed: On a poor connection, Legend no longer waits for ever for a file it needs, so a new version is not held back.
