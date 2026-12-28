@@ -84,7 +84,8 @@ test('two photos, Name it, and the answer is checked on a phone', async ({ page 
   // back at the viewfinder at once, the first coin at the factory
   await expect(prompt).toHaveText('Front');
   await expect(page.getByText('1 at the factory')).toBeVisible();
-  expect(await page.evaluate(() => (window as unknown as { __sent: unknown[] }).__sent)).toEqual([{ app: 'legend', kind: 'coin-from-photos', photos: 2 }]);
+  // the count comes from the stored item and can be on screen before the send has gone out, so the send is waited for
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __sent: unknown[] }).__sent)).toEqual([{ app: 'legend', kind: 'coin-from-photos', photos: 2 }]);
 
   // the answer arrives while he could be photographing the next one: the spec lets it come, after the checks above
   await releaseAnswer(page);
