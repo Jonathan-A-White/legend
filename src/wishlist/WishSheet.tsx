@@ -45,9 +45,9 @@ export function WishSheet({ item, onBack, onClose }: { item: Item; onBack: () =>
           void keep();
         }}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <WishPhoto blob={photos?.find((p) => p.side === 'obverse')?.thumb} label={`Front of ${wishTitle(item)}`} className="w-24" />
-          <p className="text-2xl leading-snug text-ink">{wishTitle(item)}</p>
+          <p className="min-w-0 flex-1 basis-40 text-2xl leading-snug break-words text-ink">{wishTitle(item)}</p>
         </div>
         <div>
           <label htmlFor="wish-price" className="mb-1 block text-base font-medium text-muted">

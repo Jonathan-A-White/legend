@@ -21,9 +21,10 @@ function Row({ item, thumb, line, saving, onSaveUp, onLetGo }: { item: Item; thu
   return (
     <li>
       <article aria-label={wishTitle(item)} className="space-y-3 rounded-2xl border border-line bg-surface p-3">
-        <a href={itemHash(item.id)} className="flex items-center gap-3 active:opacity-80">
+        <a href={itemHash(item.id)} className="flex flex-wrap items-center gap-3 active:opacity-80">
           <WishPhoto blob={thumb} label={`Front of ${wishTitle(item)}`} className="w-24" />
-          <div className="min-w-0 flex-1">
+          {/* The words drop under the photo where there is no room beside it, and a long word breaks (mw-79lkkz6). */}
+          <div className="min-w-0 flex-1 basis-40 break-words">
             <p className="text-xl leading-snug font-medium text-ink">{wishTitle(item)}</p>
             <p data-testid="wish-price" className="text-lg text-ink">
               {line}

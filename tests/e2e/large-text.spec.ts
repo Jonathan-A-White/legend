@@ -2,8 +2,11 @@
 // item, Learn, the special years and Settings, no scroll box is wider than itself, every button, link and field ends inside the
 // phone, and the bottom bar, the Sort row, the key-date rows and the Text size choices are whole and large enough to tap.
 // A strip that is meant to scroll sideways (the Show chips, the coin folders, Looking at) keeps its own scroll.
-import { expect, test, type Page } from '@playwright/test';
+// The same phone holds Add many's Review, the Wish list and the price sheet, the Country sheet and the Collection's search box (mw-79lkkz6).
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { fakeCamera } from './camera';
 import { shot } from './shot';
+import { layout, choosePhoto } from './table-photo';
 import { openUnlocked } from './unlocked';
 
 test.use({ viewport: { width: 360, height: 740 }, colorScheme: 'dark' });
@@ -18,7 +21,7 @@ const ROWS = [
   { ...base, id: 'k2', denomination: 'One cent', year: 1955, series: 'Lincoln cent' },
 ];
 
-async function seed(page: Page): Promise<void> {
+async function seed(page: Page, seeded: readonly object[] = ROWS): Promise<void> {
   await openUnlocked(page);
   await page.goto('/#/settings');
   await page.getByRole('radiogroup', { name: 'Text size' }).waitFor();
@@ -35,7 +38,7 @@ async function seed(page: Page): Promise<void> {
       tx.onerror = () => reject(tx.error);
     });
     db.close();
-  }, ROWS);
+  }, seeded);
 }
 
 /** What is wider than the phone on this screen: scroll boxes that scroll sideways, and controls that end past the right edge. */
@@ -173,4 +176,205 @@ test('at 390 px and text size Normal the Sort row and a short key date stay on o
   const name = (await card.locator('h3').boundingBox())!;
   const badge = (await card.locator('h3 + span').boundingBox())!;
   expect(badge.y).toBeLessThan(name.y + name.height);
+});
+
+async function setSize(page: Page, size: string): Promise<void> {
+  await page.getByRole('radio', { name: size, exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', size.toLowerCase());
+}
+
+/** Every box anywhere on the page that scrolls sideways without being meant to, and the page itself. */
+async function sidewaysBoxes(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>('html, body, body *')).flatMap((el) => {
+      if (el.closest('.sr-only, .truncate') || el.matches('.overflow-x-auto')) return [];
+      const box = el === document.documentElement || ['auto', 'scroll'].includes(getComputedStyle(el).overflowX);
+      return box && el.scrollWidth > el.clientWidth ? [`"${el.getAttribute('aria-label') || el.tagName}" is ${el.scrollWidth} in ${el.clientWidth}`] : [];
+    }),
+  );
+}
+
+/** The lines of the words inside each of these that end past the edge of the box holding them, or past the phone. */
+async function linesPast(page: Page, words: string, holder: string): Promise<string[]> {
+  return page.locator(words).evaluateAll(
+    (els, [holder, width]) =>
+      els.flatMap((el) => {
+        const edge = Math.min(el.closest(holder)!.getBoundingClientRect().right, width);
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return Array.from(range.getClientRects())
+          .filter((line) => line.right > edge + 0.5)
+          .map((line) => `"${el.textContent}" ends at ${Math.round(line.right)}, its box at ${Math.round(edge)}`);
+      }),
+    [holder, WIDTH] as const,
+  );
+}
+
+/** A field's placeholder, when it is wider than the room for it, ends in an ellipsis. A search field keeps about 1em for its clear button, even while empty. */
+async function placeholderCut(page: Page, selector: string): Promise<string[]> {
+  return page.locator(selector).evaluateAll((fields) =>
+    (fields as HTMLInputElement[]).flatMap((field) => {
+      const style = getComputedStyle(field);
+      const pen = document.createElement('canvas').getContext('2d')!;
+      pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const clear = field.type === 'search' ? parseFloat(style.fontSize) : 0;
+      const room = field.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - clear;
+      const words = pen.measureText(field.placeholder).width;
+      const ellipsis = style.textOverflow === 'ellipsis' && getComputedStyle(field, '::placeholder').textOverflow === 'ellipsis';
+      return words > room && !ellipsis ? [`"${field.placeholder}" is ${Math.round(words)} in ${Math.round(room)}`] : [];
+    }),
+  );
+}
+
+const WISHED = { ...ROWS[0], id: 'w1', status: 'wished', askingPrice: 12, store: 'The coin shop on the corner of Main Street', wishedAt: Date.UTC(2026, 11, 1) };
+
+/** Add many's Review of two coins: the second coin's back is a tenth smaller than its front, so an amber pair beside a sure one. */
+async function review(page: Page): Promise<void> {
+  await page.goto('/#/add/many');
+  await expect(page.getByRole('button', { name: 'Take photo' })).toBeEnabled();
+  await choosePhoto(page, layout(2, 380));
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Backs' }).click();
+  await expect(page.getByTestId('ghost-ring')).toHaveCount(2);
+  await choosePhoto(page, layout(2, 380, 12).map((d, i) => (i === 1 ? { ...d, r: 342 } : d)));
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('button', { name: 'Check 1 first' })).toBeVisible();
+  await expect(page.getByRole('img', { name: /^Back of coin/ })).toHaveCount(2);
+}
+
+for (const size of ['Normal', 'Larger']) {
+  const at = size.toLowerCase();
+
+  test(`Add many's Review fits a 360 px phone at text size ${size}`, async ({ page }) => {
+    await fakeCamera(page);
+    await openUnlocked(page);
+    await page.goto('/#/settings');
+    await setSize(page, size);
+    await review(page);
+
+    expect.soft(await sidewaysBoxes(page), 'scroll boxes').toEqual([]);
+    for (const words of ['Same size', 'Looks sure', 'Back smaller']) {
+      const box = (await page.getByText(words, { exact: true }).boundingBox())!;
+      expect.soft(box.x + box.width, `"${words}" ends inside the phone`).toBeLessThanOrEqual(WIDTH);
+    }
+    expect.soft(await linesPast(page, '[data-testid="pair"] p', '[data-testid="pair"]'), 'words in their card').toEqual([]);
+    await whole(page, '[data-testid="pair"] button, [data-testid="review-list"] ~ div button', 'the Review buttons');
+    await page.getByTestId('review-list').evaluate((el) => (el.scrollTop = 0));
+    await shot(page, `large-text-review-${at}`);
+    await page.getByTestId('pair').last().scrollIntoViewIfNeeded();
+    await shot(page, `large-text-review-sure-${at}`);
+
+    // the rest of the screen: the swap line, the footer with Undo, and the Leave question
+    await page.getByRole('button', { name: 'Swap' }).first().click();
+    await expect(page.getByTestId('review-swapping')).toBeVisible();
+    expect.soft(await sidewaysBoxes(page), 'scroll boxes while swapping').toEqual([]);
+    await page.getByRole('button', { name: 'Cancel swap' }).click();
+    await page.getByRole('button', { name: 'Looks right' }).click();
+    await whole(page, '[data-testid="review-list"] ~ div button', 'the Review footer with Undo');
+    await page.getByRole('button', { name: 'Close' }).click();
+    await whole(page, '[role="alertdialog"] button', 'the Leave question');
+  });
+
+  test(`a long coin name stays inside its card on the Wish list at text size ${size}`, async ({ page }) => {
+    await seed(page, [WISHED]);
+    await setSize(page, size);
+    await page.goto('/#/wishlist');
+    await page.getByRole('button', { name: 'Save up for this' }).click();
+    await page.getByRole('region', { name: 'Saving goal' }).waitFor();
+
+    const name = 'Commemorative half dollar, 1936';
+    await expect(page.getByText(name, { exact: true })).toHaveCount(2);
+    expect.soft(await linesPast(page, 'section[aria-label="Saving goal"] p', 'section'), 'the goal card').toEqual([]);
+    expect.soft(await linesPast(page, 'ul[aria-label="Wished coins"] p:not(.truncate)', 'article'), 'the row').toEqual([]);
+    expect.soft(await sidewaysBoxes(page), 'scroll boxes').toEqual([]);
+    await shot(page, `large-text-wishlist-${at}`);
+    await page.getByRole('article', { name }).scrollIntoViewIfNeeded();
+    await shot(page, `large-text-wishlist-row-${at}`);
+  });
+
+  test(`a long coin name stays inside the Confirm and price sheets at text size ${size}`, async ({ page }) => {
+    await seed(page, [{ ...WISHED, status: 'considering', askingPrice: null, wishedAt: null }]);
+    await setSize(page, size);
+    await page.goto('/#/item/w1');
+    await page.getByRole('button', { name: 'Check it', exact: true }).click();
+    const confirm = page.getByRole('dialog', { name: 'Confirm' });
+    await confirm.getByRole('button', { name: 'Wish for it' }).waitFor();
+    expect.soft(await linesPast(page, '[role="dialog"] dd', 'dl'), 'the Confirm facts').toEqual([]);
+    expect.soft(await sidewaysBoxes(page), 'the Confirm sheet scroll boxes').toEqual([]);
+    await confirm.getByRole('button', { name: 'Wish for it' }).click();
+    await page.getByRole('heading', { name: 'What is the asking price?' }).waitFor();
+
+    expect.soft(await linesPast(page, '[role="dialog"] form > div:first-child p', 'form'), 'the name').toEqual([]);
+    expect.soft(await sidewaysBoxes(page), 'the price sheet scroll boxes').toEqual([]);
+    await shot(page, `large-text-wish-sheet-${at}`);
+  });
+
+  test(`a coin's caption stays in its tile on the Country sheet at text size ${size}`, async ({ page }) => {
+    await seed(page);
+    await setSize(page, size);
+    await page.goto('/#/country/us');
+    await page.getByRole('heading', { name: 'You have 2 from here' }).waitFor();
+
+    const faults = await page.locator('main li > a').evaluateAll((tiles) =>
+      tiles.flatMap((tile) => {
+        const caption = tile.querySelector<HTMLElement>(':scope > span:last-child')!;
+        const [t, c] = [tile.getBoundingClientRect(), caption.getBoundingClientRect()];
+        const out: string[] = [];
+        if (caption.scrollWidth > caption.clientWidth) out.push(`"${caption.textContent}" is ${caption.scrollWidth} in ${caption.clientWidth}`);
+        if (c.left < t.left - 0.5 || c.right > t.right + 0.5) out.push(`"${caption.textContent}" spans ${Math.round(c.left)} to ${Math.round(c.right)}, its tile ${Math.round(t.left)} to ${Math.round(t.right)}`);
+        return out;
+      }),
+    );
+    await expect(page.locator('main li > a')).toHaveCount(2);
+    expect.soft(faults, 'captions').toEqual([]);
+    expect.soft(await sidewaysBoxes(page), 'scroll boxes').toEqual([]);
+    await shot(page, `large-text-country-${at}`);
+  });
+
+  test(`the Collection's search placeholder fits or ends in an ellipsis at text size ${size}`, async ({ page }) => {
+    await seed(page);
+    await setSize(page, size);
+    await page.goto('/#/collection');
+    await page.getByRole('list', { name: 'Your collection' }).waitFor();
+    expect(await placeholderCut(page, 'input[type="search"]')).toEqual([]);
+    await shot(page, `large-text-search-${at}`);
+  });
+
+  test(`Edit's placeholders fit or end in an ellipsis at text size ${size}`, async ({ page }) => {
+    await seed(page);
+    await setSize(page, size);
+    await page.goto('/#/item/k2');
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await page.getByRole('dialog').waitFor();
+    await expect(page.locator('#edit-denomination')).toBeVisible();
+    expect(await placeholderCut(page, '[role="dialog"] input[placeholder]')).toEqual([]);
+  });
+}
+
+// Where there is room, nothing has moved: the words stay beside the pictures and the Country sheet keeps three tiles across (mw-79lkkz6).
+test('at 390 px and text size Normal the words stay beside their pictures and the Country sheet has three tiles across', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await fakeCamera(page);
+  await seed(page, [...ROWS, { ...ROWS[1], id: 'k3' }, WISHED]);
+
+  /** The words start to the right of the picture, not under it. */
+  const beside = async (picture: Locator, words: Locator) => {
+    const [p, w] = [(await picture.boundingBox())!, (await words.boundingBox())!];
+    expect.soft(w.x, await words.innerText()).toBeGreaterThanOrEqual(p.x + p.width);
+  };
+
+  await page.goto('/#/country/us');
+  await page.getByRole('heading', { name: 'You have 3 from here' }).waitFor();
+  const tops = await page.locator('main li > a').evaluateAll((tiles) => tiles.map((t) => Math.round(t.getBoundingClientRect().top)));
+  expect(tops).toEqual([tops[0], tops[0], tops[0]]);
+
+  await page.goto('/#/wishlist');
+  await page.getByRole('button', { name: 'Save up for this' }).click();
+  const goal = page.getByRole('region', { name: 'Saving goal' });
+  await beside(goal.locator('h2 + div > div').first(), goal.locator('h2 + div p').first());
+  const row = page.getByRole('article');
+  await beside(row.locator('a > div').first(), row.locator('a > div p').first());
+
+  await review(page);
+  for (const [i, words] of ['Back smaller', 'Same size'].entries()) await beside(page.getByRole('img', { name: /^Back of coin/ }).nth(i), page.getByText(words, { exact: true }));
 });

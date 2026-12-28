@@ -63,11 +63,12 @@ function Card({ row, reasons, size, cuts, swapping, index, onSwap, onTradeWith, 
       data-amber={amber ? 'true' : 'false'}
       className={`rounded-2xl p-3 ${amber ? 'border-4 border-amber-400 bg-amber-400/10' : 'border border-white/25 bg-white/5'}`}
     >
-      <div className="flex items-center gap-3">
+      {/* The words drop under the pictures where there is no room beside them (large text on a narrow phone, mw-79lkkz6). */}
+      <div className="flex flex-wrap items-center gap-3">
         <p className="w-8 shrink-0 text-center text-2xl font-semibold">{number}</p>
         <Circle still={cuts?.fronts[row.front]} label={`Front of coin ${number}`} />
         <Circle still={cuts?.backs[row.back]} label={trading ? `Trade backs with coin ${number}` : `Back of coin ${number}`} onTap={trading ? onTradeWith : undefined} />
-        <div className="min-w-0 flex-1">
+        <div className="flex-1">
           <p data-testid="pair-size" className="text-lg leading-tight font-semibold">
             {size}
           </p>

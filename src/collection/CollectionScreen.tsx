@@ -198,7 +198,7 @@ export function CollectionScreen({ folderId }: { folderId?: string }) {
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="search"
-            className="mt-3 min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-lg text-ink placeholder:text-muted"
+            className="mt-3 min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-lg text-ellipsis text-ink placeholder:text-muted placeholder:text-ellipsis"
           />
 
           {folderId ? null : (

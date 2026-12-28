@@ -14,9 +14,9 @@ export function GoalCard({ item, saved, thumb }: { item: Item; saved: number; th
   return (
     <section aria-label="Saving goal" className="rounded-2xl border border-accent/40 bg-accent/10 p-4">
       <h2 className="text-lg font-semibold text-accent">Saving up for</h2>
-      <div className="mt-2 flex items-center gap-3">
+      <div className="mt-2 flex flex-wrap items-center gap-3">
         <WishPhoto blob={thumb} label={`Front of ${wishTitle(item)}`} className="w-20" />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-40 break-words">
           <p className="text-xl leading-snug text-ink">{wishTitle(item)}</p>
           <p className="text-2xl font-semibold text-ink">
             <span>{moneyText(price)}</span>

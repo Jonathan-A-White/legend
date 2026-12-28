@@ -11,7 +11,8 @@ import { EDIT_COMMAND, editForm } from './editForm';
 import { GRADES } from './fields';
 import type { Reference } from './useReference';
 
-const field = 'min-h-12 w-full rounded-xl border border-line bg-canvas px-4 text-lg text-ink';
+// a placeholder too long for the field (large text on a narrow phone) ends in an ellipsis (mw-79lkkz6)
+const field = 'min-h-12 w-full rounded-xl border border-line bg-canvas px-4 text-lg text-ellipsis text-ink placeholder:text-ellipsis';
 
 function Field({ label, id, children }: { label: string; id: string; children: ReactNode }) {
   return (

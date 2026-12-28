@@ -50,7 +50,8 @@ export function CountrySheet({ code }: { code: string }) {
           {items.length > 0 ? (
             <>
               <h2 className="text-xl font-semibold text-accent">You have {items.length} from here</h2>
-              <ul className="mt-3 grid grid-cols-3 gap-3">
+              {/* three tiles across on a phone; two, each wider, where the text is large for its width (mw-79lkkz6) */}
+              <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-3">
                 {items.map((item) => (
                   <li key={item.id}>
                     <ItemTile item={item} />
@@ -130,7 +131,8 @@ function ItemTile({ item }: { item: Item }) {
           {tileGlyph(item)}
         </span>
       )}
-      <span aria-hidden={url ? true : undefined} className="line-clamp-2 text-sm text-ink">
+      {/* the caption takes the tile's side padding too: a long name breaks only when the whole tile is too narrow for it */}
+      <span aria-hidden={url ? true : undefined} className="-mx-1 line-clamp-3 self-stretch text-sm break-words text-ink">
         {label}
       </span>
     </a>
