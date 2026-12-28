@@ -8,67 +8,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fakeCamera } from './camera';
 import { shot } from './shot';
+import { layout, choosePhoto } from './table-photo';
 import { openUnlocked } from './unlocked';
 
 test.use({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
 
-const WIDTH = 4000;
-const HEIGHT = 3000;
-const COLUMNS = 4;
 const GOOD = 380; // a 760 px coin: above the 700 px that reads well
 const SMALL = 280; // 560 px: a warning
 const TINY = 200; // 400 px: a warning too, never a refusal
-
-interface Disc {
-  x: number;
-  y: number;
-  r: number;
-}
-
-/** The first `n` coins of a 4x3 layout, each a thousand pixels from the next; `shift` moves every one a little, as a turned coin lies. */
-const layout = (n: number, r: number, shift = 0): Disc[] =>
-  Array.from({ length: n }, (_, i) => ({ x: 500 + (i % COLUMNS) * 1000 + shift, y: 500 + Math.floor(i / COLUMNS) * 1000 - shift, r }));
-
-/** A JPEG of a plain table with the discs on it, as base64. Drawn in the page, so no image library is needed. */
-async function tablePhoto(page: Page, discs: Disc[]): Promise<string> {
-  return page.evaluate(
-    async ([width, height, coins]) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const g = canvas.getContext('2d')!;
-      g.fillStyle = '#e4e1d8';
-      g.fillRect(0, 0, width, height);
-      for (const c of coins) {
-        const shine = g.createRadialGradient(c.x - c.r * 0.3, c.y - c.r * 0.3, c.r * 0.1, c.x, c.y, c.r);
-        shine.addColorStop(0, '#f2e6c8');
-        shine.addColorStop(1, '#a9803a');
-        g.fillStyle = shine;
-        g.beginPath();
-        g.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-        g.fill();
-        g.strokeStyle = '#6b4c1c';
-        g.lineWidth = c.r * 0.06;
-        g.beginPath();
-        g.arc(c.x, c.y, c.r * 0.86, 0, Math.PI * 2);
-        g.stroke();
-      }
-      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('no photo'))), 'image/jpeg', 0.85));
-      canvas.width = 0;
-      const bytes = new Uint8Array(await blob.arrayBuffer());
-      let binary = '';
-      for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-      return btoa(binary);
-    },
-    [WIDTH, HEIGHT, discs] as const,
-  );
-}
-
-/** Chooses a photo drawn from `discs` with Use a photo. */
-async function usePhoto(page: Page, discs: Disc[]): Promise<void> {
-  const buffer = Buffer.from(await tablePhoto(page, discs), 'base64');
-  await page.getByTestId('gallery-input').setInputFiles({ name: 'coins.jpg', mimeType: 'image/jpeg', buffer });
-}
 
 /** The camera as the page is handed it: a new stream each time (as a real one is), the constraints asked and the tracks stopped counted. */
 async function countCamera(page: Page): Promise<void> {
@@ -129,7 +76,7 @@ test('Fronts, Flip, Backs: twelve coins found and numbered, turned over, and twe
   });
   expect(await pageScrolls(page)).toBe(false);
 
-  await usePhoto(page, layout(12, GOOD));
+  await choosePhoto(page, layout(12, GOOD));
   await expect(line(page)).toHaveText('12 coins found');
   await expect(outlines(page)).toHaveCount(12);
   expect(await outlines(page).allTextContents()).toEqual(Array.from({ length: 12 }, (_, i) => String(i + 1)));
@@ -158,7 +105,7 @@ test('Fronts, Flip, Backs: twelve coins found and numbered, turned over, and twe
   await shot(page, 'bulk-backs');
 
   // eleven backs against twelve fronts: only Retake
-  await usePhoto(page, layout(11, GOOD, 12));
+  await choosePhoto(page, layout(11, GOOD, 12));
   await expect(line(page)).toHaveText('12 fronts but 11 backs');
   await expectOnlyRetake(page);
   expect(await pageScrolls(page)).toBe(false);
@@ -167,7 +114,7 @@ test('Fronts, Flip, Backs: twelve coins found and numbered, turned over, and twe
   // Retake, twelve backs: Next goes to the Review, which stores nothing
   await page.getByRole('button', { name: 'Retake' }).click();
   await expect(page.getByTestId('ghost-ring')).toHaveCount(12);
-  await usePhoto(page, layout(12, GOOD, 12));
+  await choosePhoto(page, layout(12, GOOD, 12));
   await expect(line(page)).toHaveText('12 coins found');
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByTestId('prompt')).toHaveText('Review');
@@ -197,14 +144,14 @@ const stored = (page: Page) =>
 
 test('Review: twelve pairs, the two to check first in amber, scrolling inside the box, and Save stores each coin', async ({ page }) => {
   await openBulk(page);
-  await usePhoto(page, layout(12, GOOD));
+  await choosePhoto(page, layout(12, GOOD));
   await expect(line(page)).toHaveText('12 coins found');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Backs' }).click();
   await expect(page.getByTestId('ghost-ring')).toHaveCount(12);
   // the backs of coins 4 and 9 are a tenth smaller than their fronts
   const backs = layout(12, GOOD, 12).map((d, i) => (i === 3 || i === 8 ? { ...d, r: GOOD * 0.9 } : d));
-  await usePhoto(page, backs);
+  await choosePhoto(page, backs);
   await expect(line(page)).toHaveText('12 coins found');
   await page.getByRole('button', { name: 'Next' }).click();
 
@@ -253,7 +200,7 @@ test('two coins touching are not gone on with', async ({ page }) => {
   const discs = layout(12, GOOD);
   // the second coin slid up against the first
   discs[1] = { ...discs[1], x: discs[0].x + 1.9 * GOOD };
-  await usePhoto(page, discs);
+  await choosePhoto(page, discs);
   await expect(line(page)).toHaveText('Two coins touch: move them apart');
   await expectOnlyRetake(page);
   expect(await pageScrolls(page)).toBe(false);
@@ -262,14 +209,14 @@ test('two coins touching are not gone on with', async ({ page }) => {
 
 test('coins under 500 px are not refused: a warning, and Next stays on', async ({ page }) => {
   await openBulk(page);
-  await usePhoto(page, layout(12, TINY));
+  await choosePhoto(page, layout(12, TINY));
   await expect(line(page)).toHaveText('12 coins found');
   await expect(page.getByTestId('note')).toHaveText('Coins look small. Move closer or use fewer coins');
   await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled();
   await shot(page, 'bulk-too-small');
 
   await page.getByRole('button', { name: 'Retake' }).click();
-  await usePhoto(page, layout(12, SMALL));
+  await choosePhoto(page, layout(12, SMALL));
   await expect(line(page)).toHaveText('12 coins found');
   await expect(page.getByTestId('note')).toHaveText('Coins look small. Move closer or use fewer coins');
   await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
