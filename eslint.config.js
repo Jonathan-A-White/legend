@@ -2,6 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
+import noUtcDay from 'pwa-kit/day/eslint';
 import tseslint from 'typescript-eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import { existsSync, readdirSync } from 'node:fs';
@@ -51,4 +52,6 @@ export default defineConfig([
       ],
     },
   },
+  // The UTC day is not the person's day: take it from pwa-kit/day. Tests are outside src: they build UTC instants on purpose.
+  { ...noUtcDay, files: ['src/**/*.{ts,tsx}'] },
 ]);

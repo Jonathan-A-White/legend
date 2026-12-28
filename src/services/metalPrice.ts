@@ -4,6 +4,7 @@
 // sent null and says it is using its own estimate. The same answer carries the exchange table (units of each currency to one US dollar),
 // kept with the price so a foreign piece is converted at a given rate and not the pricer's own guess (mw-crygrun). Nothing about the
 // collection goes in the request: it is a plain GET.
+import { localDay } from 'pwa-kit/day';
 import { getMeta, putMeta } from '../data/repositories';
 
 /** The full answer, not ?compact=1: it carries `fx_rates`, the ~160-entry exchange table the compact one leaves out. */
@@ -21,7 +22,7 @@ const FETCH_TIMEOUT_MS = 8_000;
 export interface MetalPrices {
   silverUsdOz: number;
   goldUsdOz: number;
-  /** 'YYYY-MM-DD', the day xaus.com says the price was sourced */
+  /** 'YYYY-MM-DD', this phone's own day of the moment xaus.com says the price was sourced */
   asOf: string;
 }
 
@@ -37,11 +38,6 @@ interface KeptPrices extends MarketPrices {
 }
 
 const isPrice = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0;
-
-const localDay = (at: number): string => {
-  const d = new Date(at);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
 
 /** The usable rates of the answer's `fx_rates`: a three-letter code and a number above zero; none when xaus.com calls the table stale. */
 function parseFx(spot: Record<string, unknown>): Record<string, number> | null {
@@ -60,7 +56,7 @@ export function parseSpot(body: unknown, now: number): MarketPrices | null {
   const when = Date.parse(String(spot.price_as_of ?? spot.updated_at ?? ''));
   if (!Number.isFinite(when) || now - when > MAX_AGE_MS) return null;
   const fx = parseFx(spot);
-  return { silverUsdOz: Math.round(silver * 100) / 100, goldUsdOz: Math.round(gold * 100) / 100, asOf: new Date(when).toISOString().slice(0, 10), ...(fx ? { fxUnitsPerUsd: fx } : {}) };
+  return { silverUsdOz: Math.round(silver * 100) / 100, goldUsdOz: Math.round(gold * 100) / 100, asOf: localDay(when), ...(fx ? { fxUnitsPerUsd: fx } : {}) };
 }
 
 const readKept = async (): Promise<KeptPrices | null> => {

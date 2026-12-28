@@ -13,5 +13,5 @@ export { addSaving, listSavings, useSavings, getGoal, setGoal, useGoal } from '.
 export { addFolder, deleteFolder, listFolders, putInFolder, renameFolder, takeOutOfFolder, useFolder, useFolders } from './folders';
 export { enqueue, listOutbox, removeFromOutbox } from './outbox';
 export type { Item, ItemKind, ItemRarity, ItemStatus, Reading, ReadingState, Confidence, Photo, PhotoSide, Ask, SettingsChange, SuggestedSetting, ItemValue, OutboxRecord, Saving, Folder, StoredValue } from '../db';
-export { dayOf, listUsage, recordUsage } from './usage';
+export { listUsage, recordUsage } from './usage';
 export type { UsageRow } from './usage';

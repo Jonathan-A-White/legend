@@ -4,7 +4,7 @@ import Ajv from 'ajv';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db, type Item } from '../../src/data/db';
-import { getMeta } from '../../src/data/repositories';
+import { getMeta, putMeta } from '../../src/data/repositories';
 import { METAL_PRICES_URL, metalPricesFor, parseSpot } from '../../src/services/metalPrice';
 import { valueInput } from '../../src/services/value';
 
@@ -42,6 +42,17 @@ describe('reading the spot answer', () => {
     expect(parseSpot(spot(), NOON)).toEqual({ silverUsdOz: 47.13, goldUsdOz: 3868.25, asOf: '2026-11-16' });
   });
 
+  // mw-mr4xgrw.244: west of UTC a price taken in the evening was dated tomorrow, the UTC day of the moment xaus.com names
+  it('dates the price with the day of that moment on this phone, not the UTC day', () => {
+    vi.stubEnv('TZ', 'America/New_York');
+    try {
+      const at = '2026-12-27T01:00:00Z'; // 20:00 on the 26th in New York
+      expect(parseSpot(spot({ price_as_of: at }), Date.parse(at))?.asOf).toBe('2026-12-26');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   // mw-crygrun: the appraiser converted a foreign piece with its own guess of the exchange rate; xaus.com's full answer carries the table
   it('takes the exchange table too, units of each currency to one dollar, and leaves out a rate that is not one', () => {
     const got = parseSpot(spotWithFx({ fx_rates: { USD: 1, CAD: 1.42937, XXX: 0, YYY: 'x', ZZ: 2, EUR: -1 } }), NOON);
@@ -71,6 +82,14 @@ describe('reading the spot answer', () => {
 });
 
 describe('the price is fetched once a day and kept with its date', () => {
+  // mw-mr4xgrw.244: a price kept before the change carries the UTC day, which can be the day after fetchedOn
+  it('still reads a price kept with a day after the day it was fetched on', async () => {
+    await putMeta('metalPrices', { silverUsdOz: 31, goldUsdOz: 2600, asOf: '2026-11-17', fetchedOn: '2026-11-16' });
+    const net = fakeFetch(() => reply(spot()));
+    expect(await metalPricesFor(NOON, { fetch: net.fetch })).toEqual({ silverUsdOz: 31, goldUsdOz: 2600, asOf: '2026-11-17' });
+    expect(net.calls).toHaveLength(0);
+  });
+
   it('fetches the full spot answer (with the exchange table) from xaus.com and keeps it', async () => {
     const net = fakeFetch(() => reply(spot()));
     expect(await metalPricesFor(NOON, { fetch: net.fetch })).toEqual({ silverUsdOz: 47.13, goldUsdOz: 3868.25, asOf: '2026-11-16' });

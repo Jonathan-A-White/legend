@@ -2,6 +2,7 @@
 // (`needsValue`), what is sent (`valueInput`: the item's facts and grade guess, never its notes, tags or photos), checks the answer
 // against the app's own schema, and makes the record the values store keeps. nameQueue.ts is what sends and waits.
 import Ajv from 'ajv';
+import { localDay } from 'pwa-kit/day';
 import answerSchema from '../../schemas/item-value-answer-1.0.schema.json';
 import type { Confidence, Item, ItemValue } from '../data/db';
 import type { MarketPrices, MetalPrices } from './metalPrice';
@@ -56,11 +57,6 @@ export interface ValueAnswer {
 
 const validate = new Ajv({ allErrors: true, strict: true }).compile<ValueAnswer>(answerSchema);
 
-export const isoDay = (at: number): string => {
-  const d = new Date(at);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-
 const clipText = (text: string | null | undefined, max: number): string | null => (text?.trim() ? text.trim().slice(0, max) : null);
 
 /** The one rate a foreign piece needs out of the day's exchange table (units of the currency to a dollar, so a dollar is 1 / that): null for a
@@ -88,7 +84,7 @@ export function valueInput(item: Item, now: number, prices: MarketPrices | null)
     material: item.material,
     gradeGuess: item.gradeGuess,
     gradeNotes: item.gradeNotes,
-    today: isoDay(now),
+    today: localDay(now),
     metalPrices,
     fxRate: fxRateFor(item, prices),
   };
