@@ -74,7 +74,7 @@ function SwitchControl({ row, value }: Held<Extract<SettingEntry, { kind: 'switc
 
 function ChoiceControl({ row, value }: Held<Extract<SettingEntry, { kind: 'choice' }>>) {
   return (
-    <div role="radiogroup" aria-label={row.label} className="mt-2 flex rounded-xl border border-line p-0.5">
+    <div role="radiogroup" aria-label={row.label} className="mt-2 flex flex-wrap rounded-xl border border-line p-0.5">
       {row.options.map((option) => {
         const on = option.value === value;
         return (
@@ -84,7 +84,7 @@ function ChoiceControl({ row, value }: Held<Extract<SettingEntry, { kind: 'choic
             role="radio"
             aria-checked={on}
             onClick={() => save(row.key, option.value)}
-            className={`min-h-11 flex-1 rounded-lg px-2 text-base font-medium ${on ? 'bg-accent text-accent-fg' : 'text-ink'}`}
+            className={`min-h-11 flex-1 rounded-lg px-1 text-base font-medium ${on ? 'bg-accent text-accent-fg' : 'text-ink'}`}
           >
             {option.label}
           </button>

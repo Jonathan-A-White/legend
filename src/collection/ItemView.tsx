@@ -47,7 +47,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
       <dt className="text-base text-muted">{label}</dt>
-      <dd className="min-w-0 text-lg text-ink">{children}</dd>
+      <dd className="mb-2 min-w-0 text-lg break-words text-ink last:mb-0 @min-[17rem]:mb-0">{children}</dd>
     </>
   );
 }
@@ -56,8 +56,9 @@ function Facts({ item, reference }: { item: Item; reference: Reference }) {
   const city = item.mintMark ? reference.mintCity(item.mintMark, item.country) : null;
   const unknown = <span className="text-muted">Not known yet</span>;
   return (
-    <section aria-label="Facts" className="rounded-2xl border border-line bg-surface px-4 py-3">
-      <dl className="grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2">
+    <section aria-label="Facts" className="@container rounded-2xl border border-line bg-surface px-4 py-3">
+      {/* A label sits beside its value while both have room; in a narrower card (large text on a narrow phone) it sits above it. */}
+      <dl className="grid grid-cols-1 gap-x-4 @min-[17rem]:grid-cols-[7rem_1fr] @min-[17rem]:gap-y-2">
         <Fact label="Country">
           {item.country ? `${reference.flag(item.country)} ${reference.countryName(item.country)}` : unknown}
         </Fact>
@@ -151,7 +152,7 @@ export function ItemView({ id }: { id: string }) {
       </div>
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pt-1 pb-6">
         <header>
-          <h1 className="text-3xl font-semibold leading-tight text-accent">{title}</h1>
+          <h1 className="text-[length:min(1.875rem,9vw)] leading-tight font-semibold break-words text-accent">{title}</h1>
           {item.country ? (
             <p className="mt-1 text-lg text-muted">
               {reference.flag(item.country)} {reference.countryName(item.country)}
