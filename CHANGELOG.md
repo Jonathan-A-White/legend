@@ -1,5 +1,9 @@
 # What's new
 
+## 0.1.96
+_2026-12-28_
+- Fixed: with large text on a narrow phone, long coin names and other words now stay on the screen in Add many, the Wish list, a country's coins and the search box.
+
 ## 0.1.94
 _2026-12-28_
 - Fixed: In the evening, the silver and gold price behind a coin's worth is no longer dated tomorrow.
