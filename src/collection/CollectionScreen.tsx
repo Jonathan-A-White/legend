@@ -28,8 +28,8 @@ const KINDS: readonly { value: KindFilter; label: string }[] = [
 // How he last looked at it, kept while the app is open.
 const remembered: { mode: Mode; sort: SortBy } = { mode: 'grid', sort: 'newest' };
 
-const chip = (on: boolean) =>
-  `flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-base font-medium ${on ? 'border-accent bg-accent/15 text-accent' : 'border-line text-muted'}`;
+const chip = (on: boolean, side = 'px-3.5') =>
+  `flex min-h-11 items-center gap-1.5 rounded-full border ${side} text-base font-medium ${on ? 'border-accent bg-accent/15 text-accent' : 'border-line text-muted'}`;
 
 const addLink = 'flex min-h-12 w-fit items-center gap-2 rounded-xl border border-accent px-4 text-lg font-medium text-accent active:opacity-80';
 
@@ -233,7 +233,7 @@ export function CollectionScreen({ folderId }: { folderId?: string }) {
           </div>
 
           {choosing.on ? <ChooseBar count={chosenIds.length} onDone={choosing.end} /> : null}
-          <div className={`mt-2 flex items-center gap-2 ${choosing.on ? 'hidden' : ''}`}>
+          <div className={`mt-2 flex flex-wrap items-center gap-2 ${choosing.on ? 'hidden' : ''}`}>
             <select
               aria-label="Sort"
               value={sort}
@@ -250,28 +250,31 @@ export function CollectionScreen({ folderId }: { folderId?: string }) {
                 </option>
               ))}
             </select>
-            <div role="radiogroup" aria-label="View" className="flex gap-1">
-              {(['grid', 'list'] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  role="radio"
-                  aria-checked={mode === m}
-                  onClick={() => {
-                    remembered.mode = m;
-                    setMode(m);
-                  }}
-                  className={chip(mode === m)}
-                >
-                  {m === 'grid' ? 'Grid' : 'List'}
+            {/* Grid, List and Select stay together: where they do not fit beside Sort they drop under it (mw-6qawrvj). */}
+            <div className="flex gap-2">
+              <div role="radiogroup" aria-label="View" className="flex gap-1">
+                {(['grid', 'list'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    role="radio"
+                    aria-checked={mode === m}
+                    onClick={() => {
+                      remembered.mode = m;
+                      setMode(m);
+                    }}
+                    className={chip(mode === m, 'px-3')}
+                  >
+                    {m === 'grid' ? 'Grid' : 'List'}
+                  </button>
+                ))}
+              </div>
+              {canChoose && items && items.length > 0 ? (
+                <button type="button" onClick={() => choosing.begin()} className={chip(false, 'px-3')}>
+                  Select
                 </button>
-              ))}
+              ) : null}
             </div>
-            {canChoose && items && items.length > 0 ? (
-              <button type="button" onClick={() => choosing.begin()} className={chip(false)}>
-                Select
-              </button>
-            ) : null}
           </div>
 
           {/* the room under the last piece: the camera button (h-16) and its margin (bottom-4), and a little more */}

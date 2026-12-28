@@ -32,8 +32,8 @@ export function YearsPage() {
               const struck = mintages.value ? keyDateStruck(mintages.value, s.series, e) : null;
               return (
                 <li key={e.name} data-key-date={e.name} data-have={have} className={`rounded-2xl border p-4 ${have ? 'border-accent bg-accent/10' : 'border-line bg-surface'}`}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <h3 className="text-lg font-semibold">{e.name}</h3>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <h3 className="min-w-0 flex-1 basis-[7rem] text-lg font-semibold">{e.name}</h3>
                     <span className={`shrink-0 rounded-full px-3 py-1 text-base font-medium ${have ? 'bg-accent text-accent-fg' : 'border border-line text-muted'}`}>
                       {have ? 'You have one!' : 'Keep an eye out'}
                     </span>

@@ -63,7 +63,9 @@ export function BottomBar() {
     // be drawn over the page and 0 in a browser tab (src/nav/barFloor.ts, mw-6ww.148.51).
     <div className="shrink-0 bg-surface pb-[max(env(safe-area-inset-bottom),var(--lg-bar-floor))]">
       <nav aria-label="Screens" className="select-none border-t border-line">
-        <ul className="flex">
+        {/* Each label stays whole at the largest text on a narrow phone: the icon's pill gives up its side room first, and if the five
+            still do not fit, one drops to a second line rather than running off the screen (mw-6qawrvj). */}
+        <ul className="flex flex-wrap">
           {TABS.map((tab) => {
             const on = tab === active;
             return (
@@ -71,9 +73,9 @@ export function BottomBar() {
                 <a
                   href={hashFor(tab)}
                   aria-current={on ? 'page' : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 text-sm font-medium ${on ? 'text-accent' : 'text-muted'}`}
+                  className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-sm font-medium ${on ? 'text-accent' : 'text-muted'}`}
                 >
-                  <span className={`rounded-full px-4 py-0.5 ${on ? 'bg-accent/15' : ''}`}>{TAB_FACE[tab].icon}</span>
+                  <span className={`rounded-full px-[min(1rem,4.2vw)] py-0.5 ${on ? 'bg-accent/15' : ''}`}>{TAB_FACE[tab].icon}</span>
                   <span>{TAB_FACE[tab].label}</span>
                 </a>
               </li>
