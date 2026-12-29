@@ -5,7 +5,7 @@ import { shot } from './shot';
 import { openUnlocked } from './unlocked';
 
 // the app's own look, dark and green-black, whatever the browser prefers
-test.use({ colorScheme: 'dark' });
+test.use({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
 
 interface Seed {
   id: string;
