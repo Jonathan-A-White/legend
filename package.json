@@ -73,6 +73,7 @@
   "allowScripts": {
     "github:Jonathan-A-White/bsv-kit#17f9906520d1cca789d6319609267b13fe1733d0": true,
     "github:Jonathan-A-White/pwa-kit#61cf5ba82fbf326538c0dad4b3dff377a5eb5434": true,
-    "github:Jonathan-A-White/voice-kit#eb2239cef5d73da0d777de0f39d7195e5deb5b45": true
+    "github:Jonathan-A-White/voice-kit#eb2239cef5d73da0d777de0f39d7195e5deb5b45": true,
+    "esbuild@0.28.2": true
   }
 }
